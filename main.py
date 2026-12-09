@@ -1,10 +1,11 @@
 """
 Programme principal - Gestion des dépenses personnelles.
-Étape 3 : menu interactif.
+Menu interactif et persistance des données dans le fichier donnees.json.
 """
 
 import utilisateur
 import depenses
+import persistance
 
 
 def afficher_menu():
@@ -53,11 +54,27 @@ def rechercher(liste_depenses):
         depenses.afficher_depense(liste_depenses[indice])
 
 
+def sauvegarder(profil, liste_depenses):
+    """Sauvegarde le profil et les dépenses dans le fichier JSON."""
+    ok_profil = persistance.sauvegarder_utilisateur(profil)
+    ok_depenses = persistance.sauvegarder_depenses(liste_depenses)
+    if ok_profil and ok_depenses:
+        print("Données sauvegardées dans", persistance.NOM_FICHIER)
+
+
 def main():
+    # Chargement automatique des données au démarrage
     # Le profil de l'utilisateur est stocké dans un dictionnaire
-    profil = {}
+    profil = persistance.charger_utilisateur()
     # Les dépenses sont stockées dans une liste de dictionnaires
-    liste_depenses = []
+    liste_depenses = persistance.charger_depenses()
+
+    if utilisateur.profil_existe(profil):
+        print("Bienvenue " + profil["prenom"] + " " + profil["nom"] + " !")
+    else:
+        print("Bienvenue ! Aucun profil trouvé, veuillez le créer.")
+        utilisateur.saisir_utilisateur(profil)
+    print(len(liste_depenses), "dépense(s) chargée(s) depuis", persistance.NOM_FICHIER)
 
     choix = ""
     # Le programme continue tant que l'utilisateur ne choisit pas 0
@@ -82,8 +99,10 @@ def main():
         elif choix == "8":
             depenses.afficher_statistiques(liste_depenses)
         elif choix == "9":
-            print("La sauvegarde sera disponible à l'étape 4.")
+            sauvegarder(profil, liste_depenses)
         elif choix == "0":
+            # Sauvegarde automatique avant de quitter pour ne rien perdre
+            sauvegarder(profil, liste_depenses)
             print("Au revoir !")
         else:
             print("Choix invalide : veuillez entrer un nombre entre 0 et 9.")
