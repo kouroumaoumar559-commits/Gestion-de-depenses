@@ -258,3 +258,66 @@ def saisir_suppression(depenses):
         print("Dépense n°", numero, "supprimée.")
     else:
         print("Suppression annulée.")
+
+
+# ---------------------------------------------------------------------------
+# Filtres
+# ---------------------------------------------------------------------------
+
+def filtrer_par_periode(depenses, date_debut, date_fin):
+    """Retourne les dépenses dont la date est entre date_debut et date_fin (inclus)."""
+    resultat = []
+    for depense in depenses:
+        if date_debut <= depense["date"] <= date_fin:
+            resultat.append(depense)
+    return resultat
+
+
+def filtrer_par_categorie(depenses, categorie):
+    """Retourne les dépenses d'une catégorie (sans tenir compte des majuscules)."""
+    resultat = []
+    for depense in depenses:
+        if depense["categorie"].lower() == categorie.lower():
+            resultat.append(depense)
+    return resultat
+
+
+def filtrer_par_montant(depenses, montant_min, montant_max):
+    """Retourne les dépenses dont le montant est entre montant_min et montant_max (inclus)."""
+    resultat = []
+    for depense in depenses:
+        if montant_min <= depense["montant"] <= montant_max:
+            resultat.append(depense)
+    return resultat
+
+
+def menu_filtres(depenses):
+    """Affiche le sous-menu des filtres et affiche le résultat choisi."""
+    print("\n--- Filtrer les dépenses ---")
+    print("1. Par période")
+    print("2. Par catégorie")
+    print("3. Par montant")
+    print("0. Retour")
+    choix = input("Votre choix : ").strip()
+
+    if choix == "1":
+        debut = saisir_date("Date de début (AAAA-MM-JJ) : ")
+        fin = saisir_date("Date de fin (AAAA-MM-JJ) : ")
+        if debut > fin:
+            print("Les dates ont été inversées (début après la fin).")
+            debut, fin = fin, debut
+        afficher_depenses(filtrer_par_periode(depenses, debut, fin))
+    elif choix == "2":
+        categorie = saisir_texte("Catégorie : ")
+        afficher_depenses(filtrer_par_categorie(depenses, categorie))
+    elif choix == "3":
+        minimum = saisir_montant("Montant minimum ($) : ")
+        maximum = saisir_montant("Montant maximum ($) : ")
+        if minimum > maximum:
+            print("Les montants ont été inversés (minimum plus grand que maximum).")
+            minimum, maximum = maximum, minimum
+        afficher_depenses(filtrer_par_montant(depenses, minimum, maximum))
+    elif choix == "0":
+        return
+    else:
+        print("Choix invalide.")
