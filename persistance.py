@@ -12,8 +12,11 @@ Le fichier a la structure suivante :
 import json
 import os
 
-# Nom du fichier de données utilisé par défaut
-FICHIER_DONNEES = "donnees.json"
+# Fichier de données utilisé par défaut : donnees.json, placé dans le même
+# dossier que ce module (peu importe le dossier d'où le programme est lancé)
+DOSSIER_PROJET = os.path.dirname(os.path.abspath(__file__))
+NOM_FICHIER = "donnees.json"
+FICHIER_DONNEES = os.path.join(DOSSIER_PROJET, NOM_FICHIER)
 
 
 def lire_fichier(nom_fichier):
