@@ -321,3 +321,68 @@ def menu_filtres(depenses):
         return
     else:
         print("Choix invalide.")
+
+
+# ---------------------------------------------------------------------------
+# Statistiques
+# ---------------------------------------------------------------------------
+
+def montant_total(depenses):
+    """Retourne la somme des montants de toutes les dépenses."""
+    total = 0
+    for depense in depenses:
+        total = total + depense["montant"]
+    return round(total, 2)
+
+
+def depense_moyenne(depenses):
+    """Retourne le montant moyen d'une dépense (0 si la liste est vide)."""
+    if len(depenses) == 0:
+        return 0
+    return round(montant_total(depenses) / len(depenses), 2)
+
+
+def depense_plus_elevee(depenses):
+    """Retourne la dépense (dictionnaire) au montant le plus élevé, ou None si la liste est vide."""
+    if len(depenses) == 0:
+        return None
+    plus_elevee = depenses[0]
+    for depense in depenses:
+        if depense["montant"] > plus_elevee["montant"]:
+            plus_elevee = depense
+    return plus_elevee
+
+
+def total_par_categorie(depenses):
+    """
+    Retourne un dictionnaire { catégorie : total des montants }.
+    Exemple : {"Transport": 45.5, "Alimentation": 120.0}
+    """
+    totaux = {}
+    for depense in depenses:
+        categorie = depense["categorie"]
+        if categorie in totaux:
+            totaux[categorie] = totaux[categorie] + depense["montant"]
+        else:
+            totaux[categorie] = depense["montant"]
+    for categorie in totaux:
+        totaux[categorie] = round(totaux[categorie], 2)
+    return totaux
+
+
+def afficher_statistiques(depenses):
+    """Affiche toutes les statistiques des dépenses."""
+    print("\n--- Statistiques ---")
+    if len(depenses) == 0:
+        print("Aucune dépense : aucune statistique à afficher.")
+        return
+    print("Nombre de dépenses  :", len(depenses))
+    print("Montant total       :", format(montant_total(depenses), ".2f"), "$")
+    print("Dépense moyenne     :", format(depense_moyenne(depenses), ".2f"), "$")
+    plus_elevee = depense_plus_elevee(depenses)
+    print("Dépense la plus élevée :")
+    afficher_depense(plus_elevee)
+    print("Total par catégorie :")
+    totaux = total_par_categorie(depenses)
+    for categorie in totaux:
+        print("  ", categorie.ljust(15), format(totaux[categorie], ".2f").rjust(10), "$")
