@@ -108,4 +108,8 @@ def main():
             print("Choix invalide : veuillez entrer un nombre entre 0 et 9.")
 
 
-main()
+# Lancement du programme (Ctrl+C arrête proprement le programme)
+try:
+    main()
+except (KeyboardInterrupt, EOFError):
+    print("\nProgramme interrompu. Les données non sauvegardées sont perdues.")
