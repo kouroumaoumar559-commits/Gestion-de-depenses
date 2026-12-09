@@ -311,7 +311,15 @@ def menu_filtres(depenses):
         categorie = saisir_texte("Catégorie : ")
         afficher_depenses(filtrer_par_categorie(depenses, categorie))
     elif choix == "3":
-        minimum = saisir_montant("Montant minimum ($) : ")
+        # Le minimum peut être 0 (ex. « toutes les dépenses de moins de 50 $ »)
+        saisie = input("Montant minimum ($) [Entrée = 0] : ").strip()
+        while saisie != "" and saisie != "0" and convertir_montant(saisie) is None:
+            print("Erreur : le montant doit être un nombre positif ou 0.")
+            saisie = input("Montant minimum ($) [Entrée = 0] : ").strip()
+        if saisie == "" or saisie == "0":
+            minimum = 0
+        else:
+            minimum = convertir_montant(saisie)
         maximum = saisir_montant("Montant maximum ($) : ")
         if minimum > maximum:
             print("Les montants ont été inversés (minimum plus grand que maximum).")
