@@ -136,7 +136,7 @@ def afficher_depenses(depenses):
     if len(depenses) == 0:
         print("Aucune dépense à afficher.")
         return
-    print("\n   N° | Date       | Catégorie       |    Montant   | Description")
+    print("\n  N° | Date       | Catégorie       |    Montant   | Description")
     print("-" * 70)
     for depense in depenses:
         afficher_depense(depense)
@@ -198,7 +198,7 @@ def saisir_modification(depenses):
     numero = saisir_numero("Numéro de la dépense à modifier : ")
     indice = rechercher_depense(depenses, numero)
     if indice == -1:
-        print("Aucune dépense ne porte le numéro", numero, ".")
+        print("Aucune dépense ne porte le numéro " + str(numero) + ".")
         return
     depense = depenses[indice]
     print("Dépense actuelle :")
@@ -249,7 +249,7 @@ def saisir_suppression(depenses):
     numero = saisir_numero("Numéro de la dépense à supprimer : ")
     indice = rechercher_depense(depenses, numero)
     if indice == -1:
-        print("Aucune dépense ne porte le numéro", numero, ".")
+        print("Aucune dépense ne porte le numéro " + str(numero) + ".")
         return
     afficher_depense(depenses[indice])
     confirmation = input("Confirmer la suppression (o/n) ? ").strip().lower()
