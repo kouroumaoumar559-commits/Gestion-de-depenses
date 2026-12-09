@@ -153,3 +153,108 @@ def rechercher_depense(depenses, numero):
         if depenses[i]["numero"] == numero:
             return i
     return -1
+
+
+# ---------------------------------------------------------------------------
+# Suppression et modification
+# ---------------------------------------------------------------------------
+
+def supprimer_depense(depenses, numero):
+    """
+    Supprime la dépense qui porte ce numéro.
+    Retourne True si la suppression a réussi, False sinon.
+    """
+    indice = rechercher_depense(depenses, numero)
+    if indice == -1:
+        return False
+    depenses.pop(indice)
+    return True
+
+
+def modifier_depense(depenses, numero, montant, categorie, date, description):
+    """
+    Modifie la dépense qui porte ce numéro.
+    Un paramètre égal à None signifie « ne pas modifier ce champ ».
+    Retourne True si la modification a réussi, False sinon.
+    """
+    indice = rechercher_depense(depenses, numero)
+    if indice == -1:
+        return False
+    depense = depenses[indice]
+    if montant is not None:
+        depense["montant"] = montant
+    if categorie is not None:
+        depense["categorie"] = categorie
+    if date is not None:
+        depense["date"] = date
+    if description is not None:
+        depense["description"] = description
+    return True
+
+
+def saisir_modification(depenses):
+    """Demande le numéro d'une dépense et les nouvelles valeurs au clavier."""
+    print("\n--- Modification d'une dépense ---")
+    numero = saisir_numero("Numéro de la dépense à modifier : ")
+    indice = rechercher_depense(depenses, numero)
+    if indice == -1:
+        print("Aucune dépense ne porte le numéro", numero, ".")
+        return
+    depense = depenses[indice]
+    print("Dépense actuelle :")
+    afficher_depense(depense)
+    print("(Appuyez sur Entrée pour garder la valeur actuelle)")
+
+    # Montant
+    montant = None
+    while True:
+        saisie = input("Montant [" + format(depense["montant"], ".2f") + "] : ").strip()
+        if saisie == "":
+            break
+        montant = convertir_montant(saisie)
+        if montant is not None:
+            break
+        print("Erreur : le montant doit être un nombre positif.")
+
+    # Catégorie
+    categorie = input("Catégorie [" + depense["categorie"] + "] : ").strip()
+    if categorie == "":
+        categorie = None
+    else:
+        categorie = categorie.capitalize()
+
+    # Date
+    date = None
+    while True:
+        saisie = input("Date [" + depense["date"] + "] : ").strip()
+        if saisie == "":
+            break
+        if date_valide(saisie):
+            date = saisie
+            break
+        print("Erreur : la date doit être au format AAAA-MM-JJ.")
+
+    # Description
+    description = input("Description [" + depense["description"] + "] : ").strip()
+    if description == "":
+        description = None
+
+    modifier_depense(depenses, numero, montant, categorie, date, description)
+    print("Dépense n°", numero, "modifiée.")
+
+
+def saisir_suppression(depenses):
+    """Demande le numéro d'une dépense, une confirmation, puis la supprime."""
+    print("\n--- Suppression d'une dépense ---")
+    numero = saisir_numero("Numéro de la dépense à supprimer : ")
+    indice = rechercher_depense(depenses, numero)
+    if indice == -1:
+        print("Aucune dépense ne porte le numéro", numero, ".")
+        return
+    afficher_depense(depenses[indice])
+    confirmation = input("Confirmer la suppression (o/n) ? ").strip().lower()
+    if confirmation == "o":
+        supprimer_depense(depenses, numero)
+        print("Dépense n°", numero, "supprimée.")
+    else:
+        print("Suppression annulée.")
