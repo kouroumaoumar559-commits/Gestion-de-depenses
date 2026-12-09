@@ -1,0 +1,155 @@
+"""
+Module depenses.py
+Gestion des dépenses de l'utilisateur.
+
+Les dépenses sont stockées dans une liste de dictionnaires.
+Exemple d'une dépense :
+{
+    "numero": 1,
+    "montant": 45.50,
+    "categorie": "Transport",
+    "date": "2026-12-01",
+    "description": "Essence"
+}
+Les dates sont au format AAAA-MM-JJ. Ce format permet de comparer
+deux dates directement comme des chaînes de caractères.
+"""
+
+from datetime import datetime
+
+
+# ---------------------------------------------------------------------------
+# Fonctions de validation et de saisie
+# ---------------------------------------------------------------------------
+
+def date_valide(texte):
+    """Retourne True si le texte est une date réelle au format AAAA-MM-JJ."""
+    try:
+        datetime.strptime(texte, "%Y-%m-%d")
+        return True
+    except ValueError:
+        return False
+
+
+def convertir_montant(texte):
+    """
+    Convertit un texte en montant positif (float).
+    Accepte la virgule comme séparateur décimal (ex. 45,50).
+    Retourne None si le texte n'est pas un montant valide.
+    """
+    try:
+        montant = float(texte.replace(",", "."))
+    except ValueError:
+        return None
+    if montant <= 0:
+        return None
+    return round(montant, 2)
+
+
+def saisir_montant(message):
+    """Demande un montant strictement positif et le retourne."""
+    montant = convertir_montant(input(message).strip())
+    while montant is None:
+        print("Erreur : le montant doit être un nombre positif (ex. 45.50).")
+        montant = convertir_montant(input(message).strip())
+    return montant
+
+
+def saisir_date(message):
+    """Demande une date au format AAAA-MM-JJ et la retourne."""
+    date = input(message).strip()
+    while not date_valide(date):
+        print("Erreur : la date doit être au format AAAA-MM-JJ (ex. 2026-12-01).")
+        date = input(message).strip()
+    return date
+
+
+def saisir_texte(message):
+    """Demande un texte non vide et le retourne."""
+    texte = input(message).strip()
+    while texte == "":
+        print("Erreur : ce champ ne peut pas être vide.")
+        texte = input(message).strip()
+    return texte
+
+
+def saisir_numero(message):
+    """Demande un numéro de dépense (entier positif) et le retourne."""
+    saisie = input(message).strip()
+    while not saisie.isdigit():
+        print("Erreur : le numéro doit être un nombre entier positif.")
+        saisie = input(message).strip()
+    return int(saisie)
+
+
+# ---------------------------------------------------------------------------
+# Ajout, affichage et recherche
+# ---------------------------------------------------------------------------
+
+def prochain_numero(depenses):
+    """Retourne le prochain numéro libre (le plus grand numéro + 1)."""
+    plus_grand = 0
+    for depense in depenses:
+        if depense["numero"] > plus_grand:
+            plus_grand = depense["numero"]
+    return plus_grand + 1
+
+
+def ajouter_depense(depenses, montant, categorie, date, description):
+    """
+    Crée une nouvelle dépense, l'ajoute à la liste et la retourne.
+    Le numéro est attribué automatiquement.
+    """
+    depense = {
+        "numero": prochain_numero(depenses),
+        "montant": montant,
+        "categorie": categorie,
+        "date": date,
+        "description": description
+    }
+    depenses.append(depense)
+    return depense
+
+
+def saisir_depense(depenses):
+    """Demande les informations d'une dépense au clavier puis l'ajoute."""
+    print("\n--- Ajout d'une dépense ---")
+    montant = saisir_montant("Montant ($) : ")
+    categorie = saisir_texte("Catégorie : ").capitalize()
+    date = saisir_date("Date (AAAA-MM-JJ) : ")
+    description = saisir_texte("Description : ")
+    depense = ajouter_depense(depenses, montant, categorie, date, description)
+    print("Dépense n°", depense["numero"], "ajoutée.")
+
+
+def afficher_depense(depense):
+    """Affiche une seule dépense sur une ligne."""
+    print(str(depense["numero"]).rjust(4), "|",
+          depense["date"], "|",
+          depense["categorie"].ljust(15), "|",
+          format(depense["montant"], ".2f").rjust(10), "$ |",
+          depense["description"])
+
+
+def afficher_depenses(depenses):
+    """Affiche toutes les dépenses de la liste sous forme de tableau."""
+    if len(depenses) == 0:
+        print("Aucune dépense à afficher.")
+        return
+    print("\n   N° | Date       | Catégorie       |    Montant   | Description")
+    print("-" * 70)
+    for depense in depenses:
+        afficher_depense(depense)
+    print("-" * 70)
+    print(len(depenses), "dépense(s).")
+
+
+def rechercher_depense(depenses, numero):
+    """
+    Recherche une dépense à partir de son numéro.
+    Retourne son indice dans la liste, ou -1 si elle n'existe pas.
+    """
+    for i in range(len(depenses)):
+        if depenses[i]["numero"] == numero:
+            return i
+    return -1
